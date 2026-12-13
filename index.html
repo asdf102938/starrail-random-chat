@@ -43,6 +43,17 @@ h1{font-size:29px;line-height:1.27;letter-spacing:-1.3px;margin:0;color:#f6e7c7;
 .safety{position:relative;margin:17px 3px 0;color:#88795f;font-size:10px;line-height:1.8}.footer{text-align:center;color:#776346;font-size:9px;letter-spacing:1.6px;margin-top:23px}
 @media(min-width:520px){body{padding:20px 0}.app{border:1px solid #4b3a25;min-height:calc(100dvh - 40px)}}
 </style></head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = "https://wcejotnocfivqbpanszs.supabase.co/rest/v1/";
+  const SUPABASE_KEY = "sb_publishable_jH7ZTwENQvxa63QQmkjGJg_hK0NdtE0";
+
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+</script>
+
 <body><main class="app">
 <div class="topline"></div><div class="brand">ASTRAL EXPRESS <small>INTERSTELLAR CONNECTION SERVICE</small></div>
 <div class="hero">
