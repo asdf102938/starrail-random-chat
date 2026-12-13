@@ -3,357 +3,251 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ASTRAL CONNECTION</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASTRAL PASS | 은하의 인연</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#100e0d;color:#eee7d8;
- font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
- min-height:100vh;padding:25px 15px;
-}
+body{margin:0;background:#100e0d;color:#e9dfcc;font-family:Arial,sans-serif}
+main{max-width:520px;margin:auto;padding:25px 20px}
+header{text-align:center;padding:35px 10px 25px}
+.logo{color:#c6a66a;letter-spacing:5px;font-size:12px}
+h1{font-size:29px;letter-spacing:3px;margin:15px 0 8px}
+.sub{color:#8c806d;font-size:12px}
+.panel{background:#1c1916;border:1px solid #51412c;border-radius:12px;padding:20px;margin:15px 0}
+h2{font-size:14px;color:#c6a66a;font-weight:500;margin:0 0 15px}
+.buttons{display:flex;flex-wrap:wrap;gap:8px}
 button{font:inherit;cursor:pointer}
-.container{max-width:560px;margin:auto}
-.top{text-align:center;margin:25px 0 35px}
-.eyebrow{color:#a88b55;letter-spacing:4px;font-size:10px}
-h1{font-family:Georgia,serif;font-size:34px;letter-spacing:3px;margin:13px 0 8px}
-.subtitle{font-size:12px;color:#928879;letter-spacing:2px}
-.panel{
- background:linear-gradient(145deg,#211d19,#171411);
- border:1px solid #55432d;border-radius:13px;
- padding:22px;margin-bottom:17px;
- box-shadow:0 12px 35px #0005;
-}
-.section-title{font-family:Georgia,serif;color:#c6a56a;font-size:17px;margin-bottom:15px}
-.description{font-size:12px;color:#958b7c;margin:-7px 0 16px}
-.chips{display:flex;flex-wrap:wrap;gap:9px}
-.chip{
- border:1px solid #514333;background:#171512;color:#bdb2a1;
- border-radius:5px;padding:10px 13px;font-size:12px;
-}
-.chip.selected{border-color:#c9a15b;color:#f0ce8d;background:#49351f}
-.action{
- width:100%;padding:16px;border:0;border-radius:6px;
- font-weight:700;letter-spacing:2px;margin-top:8px;
-}
-.primary{background:#8f3028;color:#fff0e4}
-.primary:disabled{opacity:.4;cursor:not-allowed}
-.secondary{background:#302820;color:#d8c5a6;border:1px solid #6b5438}
-.status{
- display:none;text-align:center;color:#d6b87e;
- padding:15px;font-size:13px;line-height:1.8;
-}
-.status.show{display:block}
+.choice{background:#29231e;color:#b9aa92;border:1px solid #514332;border-radius:7px;padding:11px 12px;font-size:12px}
+.choice.selected{background:#5a4528;color:#fff0cc;border-color:#c6a66a}
+#start{width:100%;padding:17px;border:0;border-radius:8px;background:#a33b32;color:white;font-weight:bold;letter-spacing:2px;font-size:15px;margin-top:12px}
+#start:disabled{opacity:.5}
+#status{text-align:center;color:#c6a66a;font-size:13px;min-height:22px;margin:15px 0}
 #chat{display:none}
-#chat.show{display:block}
-.messages{
- height:300px;overflow-y:auto;background:#100e0d;
- border:1px solid #443728;border-radius:7px;padding:12px;
- margin-bottom:12px;display:flex;flex-direction:column;gap:9px;
-}
-.bubble{
- max-width:85%;padding:10px 13px;border-radius:9px;
- background:#30271e;color:#eee0c8;font-size:13px;
- overflow-wrap:anywhere;align-self:flex-start;
-}
-.bubble.mine{align-self:flex-end;background:#70402e;color:#fff0df}
-.message-row{display:flex;gap:8px}
-.message-row input{
- flex:1;min-width:0;background:#100e0d;
- border:1px solid #59452e;color:#eee;padding:13px;border-radius:6px;
-}
-.message-row button{background:#9a3b30;color:white;border:0;border-radius:6px;padding:0 17px}
-.safety{font-size:11px;color:#8e8375;line-height:1.8;text-align:center;margin:22px 5px}
-.footer{text-align:center;color:#655b4d;font-size:9px;letter-spacing:2px;margin:35px 0 15px}
-.hidden{display:none!important}
+#messages{height:230px;overflow:auto;background:#110f0e;border:1px solid #40352a;padding:12px;border-radius:7px;margin-bottom:12px}
+.message{margin:8px 0;padding:9px;background:#29231e;border-radius:7px;overflow-wrap:anywhere}
+.sendrow{display:flex;gap:8px}
+input{min-width:0;flex:1;background:#110f0e;color:white;border:1px solid #514332;border-radius:7px;padding:12px}
+#send{background:#a33b32;color:white;border:0;border-radius:7px;padding:0 18px}
+#end{width:100%;margin-top:10px;padding:12px;background:#29231e;color:#c6a66a;border:1px solid #514332;border-radius:7px}
+.notice{font-size:11px;line-height:1.7;color:#817766;text-align:center;margin:25px 5px}
 </style>
 </head>
-
 <body>
-<main class="container">
-
-<header class="top">
- <div class="eyebrow">✦ ASTRAL EXPRESS NETWORK ✦</div>
- <h1>ASTRAL CONNECTION</h1>
- <div class="subtitle">A JOURNEY TO FIND YOUR CONNECTION</div>
+<main>
+<header>
+<div class="logo">ASTRAL EXPRESS · CONNECTION SYSTEM</div>
+<h1>ASTRAL PASS</h1>
+<div class="sub">수많은 세계, 우연히 마주친 하나의 인연</div>
 </header>
 
 <section class="panel">
- <div class="section-title">01. DESTINATION</div>
- <p class="description">만나고 싶은 세계관을 선택해 줘.</p>
- <div class="chips" id="worlds">
-  <button class="chip" data-value="헤르타 우주정거장">헤르타 우주정거장</button>
-  <button class="chip" data-value="야릴로VI">야릴로-VI</button>
-  <button class="chip" data-value="선주">선주</button>
-  <button class="chip" data-value="페나코니">페나코니</button>
-  <button class="chip" data-value="앰포리어스">앰포리어스</button>
-  <button class="chip" data-value="이상낙원">이상낙원</button>
- </div>
+<h2>01 · DESTINATION</h2>
+<div class="buttons" id="worlds">
+<button class="choice selected">헤르타 우주정거장</button>
+<button class="choice">야릴로VI</button>
+<button class="choice">선주</button>
+<button class="choice">페나코니</button>
+<button class="choice">앰포리어스</button>
+<button class="choice">이상낙원</button>
+</div>
 </section>
 
 <section class="panel">
- <div class="section-title">02. CONNECTION TYPE</div>
- <p class="description">원하는 교류 유형을 선택해 줘.</p>
- <div class="chips" id="genres">
-  <button class="chip" data-value="BL">BL</button>
-  <button class="chip" data-value="GL">GL</button>
-  <button class="chip" data-value="HL">HL</button>
-  <button class="chip" data-value="NCP">NCP</button>
-  <button class="chip" data-value="드림">드림</button>
- </div>
+<h2>02 · CONNECTION TYPE</h2>
+<div class="buttons" id="genres">
+<button class="choice selected">BL</button>
+<button class="choice">GL</button>
+<button class="choice">HL</button>
+<button class="choice">NCP</button>
+<button class="choice">드림</button>
+</div>
 </section>
 
-<section class="panel">
- <button class="action primary" id="findBtn" disabled>
-  ✦ 랜덤 매칭 시작
- </button>
- <div id="status" class="status"></div>
-</section>
+<button id="start">✦ 랜덤 매칭 시작</button>
+<div id="status">은하열차가 다음 인연을 기다리고 있어.</div>
 
 <section class="panel" id="chat">
- <div class="section-title">✦ CONNECTION ESTABLISHED</div>
- <div class="messages" id="messages"></div>
- <div class="message-row">
-  <input id="message" maxlength="1000" placeholder="메시지를 입력해 줘">
-  <button id="sendBtn">전송</button>
- </div>
- <button class="action secondary" id="nextBtn">통신 종료</button>
+<h2>03 · PRIVATE CHANNEL</h2>
+<div id="messages"></div>
+<div class="sendrow">
+<input id="messageInput" maxlength="500" placeholder="메시지를 입력해 줘">
+<button id="send">전송</button>
+</div>
+<button id="end">대화 종료</button>
 </section>
 
-<p class="safety">
-안전한 교류를 위해 실명, 학교, 연락처, 주소, 비밀번호 등 개인정보를 공유하지 마세요.
-불쾌한 메시지를 받으면 대화를 종료하세요. 실제 공개 운영 전에는 신고·차단과 운영자 관리 기능이 필요합니다.
+<p class="notice">
+익명 채팅에서는 실명, 학교, 전화번호, 주소 등 개인정보를 공유하지 마세요.<br>
+불쾌한 대화는 즉시 종료하고 신고할 수 있도록 운영 기능을 추가하세요.
 </p>
-
-<div class="footer">UNOFFICIAL HONKAI: STAR RAIL FAN PROJECT</div>
 </main>
 
 <script>
-/* 기존 Supabase 프로젝트 정보 입력 */
 const SUPABASE_URL = "https://wcejotnocfivqbpanszs.supabase.co";
 const SUPABASE_KEY = "sb_publishable_jH7ZTwENQvxa63QQmkjGJg_hK0NdtE0";
 
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-const worlds = new Set();
-const genres = new Set();
-
-const findBtn = document.getElementById("findBtn");
 const statusBox = document.getElementById("status");
-const chat = document.getElementById("chat");
-const messages = document.getElementById("messages");
+const startButton = document.getElementById("start");
+const chatBox = document.getElementById("chat");
+const messagesBox = document.getElementById("messages");
 
-let currentRoomId = null;
-let subscription = null;
-let searching = false;
-let pollingTimer = null;
-let displayedMessages = new Set();
+let client = null;
+let roomId = null;
+let guestId = null;
+let channel = null;
+let polling = false;
+let timer = null;
 
-function updateButton() {
-  findBtn.disabled = !(worlds.size && genres.size) || searching;
-}
-
-function bindChips(id, set) {
-  document.querySelectorAll("#" + id + " .chip").forEach(button => {
-    button.addEventListener("click", () => {
-      const value = button.dataset.value;
-
-      if (set.has(value)) {
-        set.delete(value);
-        button.classList.remove("selected");
-      } else {
-        set.add(value);
-        button.classList.add("selected");
-      }
-
-      updateButton();
+function setupChoices(id){
+  document.querySelectorAll("#"+id+" .choice").forEach(button=>{
+    button.addEventListener("click",()=>{
+      button.classList.toggle("selected");
     });
   });
 }
+setupChoices("worlds");
+setupChoices("genres");
 
-bindChips("worlds", worlds);
-bindChips("genres", genres);
-
-async function getGuestSession() {
-  let { data } = await supabaseClient.auth.getSession();
-
-  if (data.session) return data.session;
-
-  const result = await supabaseClient.auth.signInAnonymously();
-
-  if (result.error) throw result.error;
-
-  return result.data.session;
+function selected(id){
+  return [...document.querySelectorAll("#"+id+" .selected")]
+    .map(button=>button.textContent.trim());
 }
 
-function showStatus(text) {
+function status(text){
   statusBox.textContent = text;
-  statusBox.classList.add("show");
 }
 
-async function findMatch() {
-  if (searching) return;
+async function login(){
+  const {data,error} = await client.auth.signInAnonymously();
+  if(error) throw error;
+  guestId = data.user.id;
+}
 
-  searching = true;
-  updateButton();
-  chat.classList.remove("show");
-  showStatus("은하열차에서 인연을 찾는 중...");
+async function match(){
+  if(polling) return;
+  polling = true;
+  startButton.disabled = true;
 
-  try {
-    await getGuestSession();
+  try{
+    if(!client){
+      if(SUPABASE_URL.includes("여기에") || SUPABASE_KEY.includes("여기에")){
+        throw new Error("Supabase URL과 Publishable Key를 먼저 입력해 줘.");
+      }
+      client = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+    }
 
-    const deadline = Date.now() + 90000;
+    status("은하열차에 탑승하는 중...");
+    await login();
 
-    while (searching && Date.now() < deadline) {
-      const { data, error } =
-        await supabaseClient.functions.invoke("random-match", {
-          body: {
-            worlds: [...worlds],
-            interests: [...genres]
-          }
-        });
+    const worlds = selected("worlds");
+    const interests = selected("genres");
 
-      if (error) throw error;
+    if(!worlds.length || !interests.length){
+      throw new Error("세계관과 관심사를 각각 하나 이상 선택해 줘.");
+    }
 
-      if (data.status === "matched") {
-        currentRoomId = data.room_id;
-        searching = false;
-        updateButton();
-        showStatus("상대를 찾았어! 통신을 시작할게.");
-        await startChat();
+    status("인연을 찾는 중...");
+
+    const deadline = Date.now()+90000;
+
+    while(Date.now()<deadline && polling){
+      const {data,error} = await client.functions.invoke("random-match",{
+        body:{worlds,interests}
+      });
+
+      if(error) throw error;
+
+      if(data?.status==="matched" && data.room_id){
+        roomId=data.room_id;
+        status("✦ 연결 성공! 새로운 인연을 만났어.");
+        chatBox.style.display="block";
+        await loadMessages();
+        subscribeMessages();
         return;
       }
 
-      showStatus("상대를 찾고 있어...");
-
-      await new Promise(resolve => {
-        pollingTimer = setTimeout(resolve, 2000);
-      });
+      status("인연을 찾는 중... 잠시만 기다려 줘.");
+      await new Promise(resolve=>setTimeout(resolve,2000));
     }
 
-    if (searching) {
-      searching = false;
-      showStatus("매칭 시간이 초과됐어. 다시 시도해 줘.");
-    }
-
-  } } catch (error) {
-  statusText.textContent = "연결에 실패했어 설정과 서버를 확인해줘";
-}
-
-  updateButton();
-}
-
-async function startChat() {
-  chat.classList.add("show");
-  messages.innerHTML = "";
-  displayedMessages.clear();
-
-  const { data, error } = await supabaseClient
-    .from("guest_messages")
-    .select("*")
-    .eq("room_id", currentRoomId)
-    .order("created_at", { ascending: true });
-
-  if (error) {
+    if(polling) status("아직 인연을 찾지 못했어. 다시 시도해 줘.");
+  }catch(error){
     console.error(error);
-    showStatus("채팅 기록을 불러오지 못했어.");
-    return;
+    status("오류: "+(error.message || "연결에 실패했어."));
+  }finally{
+    polling=false;
+    startButton.disabled=false;
   }
+}
 
+async function loadMessages(){
+  const {data,error}=await client.from("guest_messages")
+    .select("*").eq("room_id",roomId)
+    .order("created_at",{ascending:true});
+  if(error) throw error;
+  messagesBox.innerHTML="";
   data.forEach(showMessage);
-
-  subscription = supabaseClient
-    .channel("room-" + currentRoomId)
-    .on(
-      "postgres_changes",
-      {
-        event: "INSERT",
-        schema: "public",
-        table: "guest_messages",
-        filter: "room_id=eq." + currentRoomId
-      },
-      payload => showMessage(payload.new)
-    )
-    .subscribe();
 }
 
-async function showMessage(message) {
-  if (displayedMessages.has(message.id)) return;
-  displayedMessages.add(message.id);
-
-  const { data } = await supabaseClient.auth.getUser();
-
-  const bubble = document.createElement("div");
-  bubble.className =
-    "bubble " + (data.user && message.guest_id === data.user.id ? "mine" : "");
-
-  bubble.textContent = message.message;
-  messages.appendChild(bubble);
-  messages.scrollTop = messages.scrollHeight;
+function showMessage(message){
+  const item=document.createElement("div");
+  item.className="message";
+  item.textContent=message.guest_id===guestId
+    ? "나: "+message.message
+    : "상대: "+message.message;
+  messagesBox.appendChild(item);
+  messagesBox.scrollTop=messagesBox.scrollHeight;
 }
 
-async function sendMessage() {
-  const input = document.getElementById("message");
-  const value = input.value.trim();
+function subscribeMessages(){
+  channel=client.channel("room-"+roomId)
+    .on("postgres_changes",{
+      event:"INSERT",
+      schema:"public",
+      table:"guest_messages",
+      filter:"room_id=eq."+roomId
+    },payload=>{
+      showMessage(payload.new);
+    }).subscribe();
+}
 
-  if (!value || !currentRoomId) return;
+async function sendMessage(){
+  const input=document.getElementById("messageInput");
+  const message=input.value.trim();
+  if(!message || !roomId) return;
 
-  const { data, error: authError } =
-    await supabaseClient.auth.getUser();
+  const {error}=await client.from("guest_messages").insert({
+    room_id:roomId,
+    guest_id:guestId,
+    message
+  });
 
-  if (authError || !data.user) {
-    alert("익명 접속을 확인할 수 없어.");
+  if(error){
+    status("메시지 전송 실패: "+error.message);
     return;
   }
-
-  const { error } = await supabaseClient
-    .from("guest_messages")
-    .insert({
-      room_id: currentRoomId,
-      guest_id: data.user.id,
-      message: value
-    });
-
-  if (error) {
-    console.error(error);
-    alert("메시지 전송에 실패했어.");
-    return;
-  }
-
-  input.value = "";
+  input.value="";
 }
 
-async function endChat() {
-  searching = false;
-
-  if (pollingTimer) {
-    clearTimeout(pollingTimer);
-    pollingTimer = null;
-  }
-
-  if (subscription) {
-    await supabaseClient.removeChannel(subscription);
-    subscription = null;
-  }
-
-  currentRoomId = null;
-  chat.classList.remove("show");
-  statusBox.classList.remove("show");
-  updateButton();
+function endChat(){
+  polling=false;
+  roomId=null;
+  chatBox.style.display="none";
+  messagesBox.innerHTML="";
+  if(channel && client) client.removeChannel(channel);
+  channel=null;
+  status("대화가 종료됐어.");
+  startButton.disabled=false;
 }
 
-findBtn.addEventListener("click", findMatch);
-document.getElementById("sendBtn").addEventListener("click", sendMessage);
-document.getElementById("nextBtn").addEventListener("click", endChat);
-
-document.getElementById("message").addEventListener("keydown", event => {
-  if (event.key === "Enter") sendMessage();
+startButton.addEventListener("click",match);
+document.getElementById("send").addEventListener("click",sendMessage);
+document.getElementById("messageInput").addEventListener("keydown",e=>{
+  if(e.key==="Enter") sendMessage();
 });
- <script>
+document.getElementById("end").addEventListener("click",endChat);
 </script>
 </body>
 </html>
+
