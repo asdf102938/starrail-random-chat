@@ -182,7 +182,27 @@ async function startMatch(){
 
  while(matching && !stopped){
   try{
-   const {data,error} = await client.functions.invoke(
+   const {data,error} = await const session = await client.auth.getSession();
+const token = session.data.session?.access_token;
+
+const response = await fetch(
+  SUPABASE_URL + "/functions/v1/random-match",
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": SUPABASE_KEY,
+      "Authorization": "Bearer " + token
+    },
+    body: JSON.stringify({
+      worlds,
+      interests
+    })
+  }
+);
+
+const result = await response.text();
+alert("HTTP " + response.status + "\n" + result);(
     "random-match",
     {body:{worlds,interests}}
    );
