@@ -139,7 +139,9 @@ async function match(){
 
     status("은하열차에 탑승하는 중...");
     await login();
-console.log("익명 로그인 성공", guestId);
+    const test = await client.auth.getSession();
+alert(test.data.session ? "로그인 성공" : "로그인 세션 없음");
+    console.log("익명 로그인 성공", guestId);
     const worlds = selected("worlds");
     const interests = selected("genres");
 
