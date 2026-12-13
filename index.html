@@ -240,11 +240,9 @@ async function findMatch() {
       showStatus("매칭 시간이 초과됐어. 다시 시도해 줘.");
     }
 
-  } catch (error) {
-    console.error(error);
-    searching = false;
-    showStatus("연결에 실패했어. 설정과 서버를 확인해 줘.");
-  }
+  } } catch (error) {
+  statusText.textContent = "연결에 실패했어 설정과 서버를 확인해줘";
+}
 
   updateButton();
 }
