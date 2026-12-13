@@ -93,3 +93,19 @@ function send(){let i=document.getElementById('message'),v=i.value.trim();if(!v)
 document.getElementById('sendBtn').onclick=send;document.getElementById('message').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
 document.getElementById('nextBtn').onclick=()=>{chat.classList.remove('show');status.classList.remove('show')};
 </script></body></html>
+
+<script>
+const getGuestId = () => {
+  let id = localStorage.getItem("guest_id");
+
+  if (!id) {
+    id = crypto.randomUUID();
+    localStorage.setItem("guest_id", id);
+  }
+
+  return id;
+};
+
+const guestId = getGuestId();
+console.log("익명 ID:", guestId);
+</script>
