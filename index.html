@@ -159,80 +159,92 @@ function selected(id){
   .map(el=>el.value);
 }
 
+
 async function startMatch(){
- if(matching) return;
- if(!guestId){
-  status("로그인 준비 중이야. 잠시 후 다시 눌러줘.");
-  return;
- }
+  if(matching) return;
 
- const worlds = selected("worlds");
- const interests = selected("interests");
-
- if(!worlds.length || !interests.length){
-  status("세계관과 관심사를 각각 하나 이상 선택해 줘.");
-  return;
- }
-
- matching = true;
- stopped = false;
- $("matchBtn").disabled = true;
- $("stopBtn").style.display = "block";
- status("개척자를 찾는 중...");
-
- while(matching && !stopped){
-  try{
-   const {data,error} = await const session = await client.auth.getSession();
-const token = session.data.session?.access_token;
-
-const response = await fetch(
-  SUPABASE_URL + "/functions/v1/random-match",
-  {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "apikey": SUPABASE_KEY,
-      "Authorization": "Bearer " + token
-    },
-    body: JSON.stringify({
-      worlds,
-      interests
-    })
-  }
-);
-
-const result = await response.text();
-alert("HTTP " + response.status + "\n" + result);(
-    "random-match",
-    {body:{worlds,interests}}
-   );
-
-   if(error) throw error;
-
-   if(data.status === "matched"){
-    roomId = data.room_id;
-    matching = false;
-    $("setup").style.display = "none";
-    $("matchBtn").disabled = false;
-    $("stopBtn").style.display = "none";
-    $("chat").style.display = "block";
-    status("개척자와 연결됐어!");
-    await loadMessages();
-    subscribeMessages();
+  if(!guestId){
+    status("로그인 준비 중이야. 잠시 후 다시 눌러줘.");
     return;
-   }
-
-   status("상대를 찾는 중... 잠시만 기다려 줘.");
-   await wait(2000);
-  }catch(error){
-   matching = false;
-   $("matchBtn").disabled = false;
-   $("stopBtn").style.display = "none";
-   status("매칭 오류: "+error.message);
-   console.error(error);
-   return;
   }
- }
+
+  const worlds = selected("worlds");
+  const interests = selected("interests");
+
+  if(!worlds.length || !interests.length){
+    status("세계관과 관심사를 각각 하나 이상 선택해 줘.");
+    return;
+  }
+
+  matching = true;
+  stopped = false;
+  $("matchBtn").disabled = true;
+  $("stopBtn").style.display = "block";
+  status("개척자를 찾는 중...");
+
+  while(matching && !stopped){
+    try{
+      const {data: sessionData, error: sessionError} =
+        await client.auth.getSession();
+
+      if(sessionError) throw sessionError;
+
+      const token = sessionData.session?.access_token;
+      if(!token) throw new Error("로그인 세션이 없어.");
+
+      const response = await fetch(
+        SUPABASE_URL + "/functions/v1/random-match",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_KEY,
+            "Authorization": "Bearer " + token
+          },
+          body: JSON.stringify({worlds, interests})
+        }
+      );
+
+      const raw = await response.text();
+      let data;
+
+      try{
+        data = JSON.parse(raw);
+      }catch{
+        throw new Error(raw || "서버 응답을 읽을 수 없어.");
+      }
+
+      if(!response.ok){
+        throw new Error(data.error || data.message || "HTTP " + response.status);
+      }
+
+      if(data.status === "matched"){
+        roomId = data.room_id;
+        matching = false;
+
+        $("setup").style.display = "none";
+        $("matchBtn").disabled = false;
+        $("stopBtn").style.display = "none";
+        $("chat").style.display = "block";
+
+        status("개척자와 연결됐어!");
+        await loadMessages();
+        subscribeMessages();
+        return;
+      }
+
+      status("상대를 찾는 중...");
+      await wait(2000);
+
+    }catch(error){
+      matching = false;
+      $("matchBtn").disabled = false;
+      $("stopBtn").style.display = "none";
+      status("매칭 오류: " + error.message);
+      console.error(error);
+      return;
+    }
+  }
 }
 
 function stopMatch(){
