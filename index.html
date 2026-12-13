@@ -328,14 +328,35 @@ $("messageInput").addEventListener("keydown",e=>{
 });
 
 async function leaveChat(){
- if(channel){
-  await client.removeChannel(channel);
-  channel = null;
- }
- roomId = null;
- $("chat").style.display = "none";
- $("setup").style.display = "block";
- status("대화가 종료됐어.");
+  try {
+    if(roomId && guestId){
+      const { error } = await client.rpc("leave_guest_chat", {
+        p_guest_id: guestId,
+        p_room_id: roomId
+      });
+
+      if(error) throw error;
+    }
+
+    if(channel){
+      await client.removeChannel(channel);
+      channel = null;
+    }
+
+    roomId = null;
+    matching = false;
+    stopped = true;
+
+    $("messages").innerHTML = "";
+    $("chat").style.display = "none";
+    $("setup").style.display = "block";
+
+    status("대화가 종료됐어.");
+
+  } catch(error) {
+    console.error(error);
+    status("대화 종료 오류: " + error.message);
+  }
 }
 
 login();
