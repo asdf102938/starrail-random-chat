@@ -193,7 +193,7 @@ async function startMatch(){
       if(!token) throw new Error("로그인 세션이 없어.");
 
       const response = await fetch(
-        SUPABASE_URL + "/functions/v1/random-match",
+        SUPABASE_URL + "/functions/v1/Random-match",
         {
           method: "POST",
           headers: {
