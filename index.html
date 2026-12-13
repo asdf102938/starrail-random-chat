@@ -55,8 +55,6 @@ h1{font-size:29px;line-height:1.27;letter-spacing:-1.3px;margin:0;color:#f6e7c7;
 </script>
 
 <script>
-
-
   
 <body><main class="app">
 <div class="topline"></div><div class="brand">ASTRAL EXPRESS <small>INTERSTELLAR CONNECTION SERVICE</small></div>
@@ -96,51 +94,6 @@ const status=document.getElementById('status'),chat=document.getElementById('cha
 let currentRoomId = null;
 let messageSubscription = null;
 let polling = null;
-
-async function findMatch() {
-  const { data: sessionData } =
-    await supabaseClient.auth.getSession();
-
-  if (!sessionData.session) {
-    const { error } =
-      await supabaseClient.auth.signInAnonymously();
-
-    if (error) {
-      alert("익명 접속에 실패했어.");
-      return;
-    }
-  }
-
-  status.classList.add("show");
-  chat.classList.remove("show");
-  status.textContent = "은하열차에서 인연을 찾는 중...";
-
-  const { data, error } =
-    await supabaseClient.functions.invoke("random-match", {
-      body: {
-        worlds: [...worlds],
-        interests: [...genres]
-      }
-    });
-
-  if (error) {
-    console.error(error);
-    status.textContent = "매칭에 실패했어. 다시 시도해 줘.";
-    return;
-  }
-
-  if (data.status === "waiting") {
-    status.textContent = "상대를 찾고 있어...";
-    return;
-  }
-
-  if (data.status === "matched") {
-    currentRoomId = data.room_id;
-    status.textContent = "상대를 찾았어!";
-    chat.classList.add("show");
-    startChat();
-  }
-}
 
 function startChat() {
   const messages = document.getElementById("messages");
@@ -234,7 +187,50 @@ document.getElementById("nextBtn").onclick = async () => {
   chat.classList.remove("show");
   status.classList.remove("show");
 };
+async function findMatch() {
+  const { data: sessionData } =
+    await supabaseClient.auth.getSession();
 
+  if (!sessionData.session) {
+    const { error } =
+      await supabaseClient.auth.signInAnonymously();
+
+    if (error) {
+      alert("익명 접속에 실패했어.");
+      return;
+    }
+  }
+
+  status.classList.add("show");
+  chat.classList.remove("show");
+  status.textContent = "은하열차에서 인연을 찾는 중...";
+
+  const { data, error } =
+    await supabaseClient.functions.invoke("random-match", {
+      body: {
+        worlds: [...worlds],
+        interests: [...genres]
+      }
+    });
+
+  if (error) {
+    console.error(error);
+    status.textContent = "매칭에 실패했어. 다시 시도해 줘.";
+    return;
+  }
+
+  if (data.status === "waiting") {
+    status.textContent = "상대를 찾고 있어...";
+    return;
+  }
+
+  if (data.status === "matched") {
+    currentRoomId = data.room_id;
+    status.textContent = "상대를 찾았어!";
+    chat.classList.add("show");
+    startChat();
+  }
+}
 </script></body></html>
 
 <script>
