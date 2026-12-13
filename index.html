@@ -124,7 +124,8 @@ async function login(){
   guestId = data.user.id;
 }
 
-async function match(){
+async function match()
+status("매칭 함수 실행됨");{
   if(polling) return;
   polling = true;
   startButton.disabled = true;
