@@ -167,7 +167,24 @@ if(!accessToken){
   throw new Error("익명 로그인 세션이 없어. 다시 로그인해 줘.");
 }
 
-const {data,error} = await client.functions.invoke("random-match",{
+const testUrl = SUPABASE_URL + "/functions/v1/random-match";
+
+const response = await fetch(testUrl, {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "apikey": SUPABASE_KEY,
+    "Authorization": "Bearer " +
+      (await client.auth.getSession()).data.session.access_token
+  },
+  body: JSON.stringify({
+    worlds: worlds,
+    interests: interests
+  })
+});
+
+const result = await response.text();
+alert("HTTP " + response.status + "\n" + result);
   body:{worlds,interests},
   headers:{
     Authorization:`Bearer ${accessToken}`
