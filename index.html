@@ -55,16 +55,31 @@ h1{font-size:29px;line-height:1.27;letter-spacing:-1.3px;margin:0;color:#f6e7c7;
 </script>
 
 <script>
+
 async function findRandomMatch(worlds, interests) {
-  const { data, error } = await supabaseClient.functions.invoke(
-    "random-match",
-    {
+  if (!guestId) {
+    alert("익명 접속을 준비 중이야. 잠시 후 다시 시도해 줘.");
+    return;
+  }
+
+  const { data, error } =
+    await supabaseClient.functions.invoke("random-match", {
       body: {
         worlds,
-        interests
+        interests,
+        guestId
       }
-    }
-  );
+    });
+
+  if (error) {
+    console.error(error);
+    alert("매칭 요청에 실패했어.");
+    return;
+  }
+
+  return data;
+}
+
 
   if (error) {
     console.error("매칭 오류:", error);
