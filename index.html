@@ -88,7 +88,15 @@ async function startGuestSession() {
 
   return data.user.id;
 }
+let guestId = null;
 
+async function initializeGuest() {
+  guestId = await startGuestSession();
+  console.log("Guest ID:", guestId);
+}
+
+initializeGuest();
+  
 <body><main class="app">
 <div class="topline"></div><div class="brand">ASTRAL EXPRESS <small>INTERSTELLAR CONNECTION SERVICE</small></div>
 <div class="hero">
