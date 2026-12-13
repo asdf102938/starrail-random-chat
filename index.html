@@ -172,9 +172,20 @@ const {data,error} = await client.functions.invoke("random-match",{
   }
 });
 
-if(error) throw error;
+if(error) {
+  console.error("FUNCTION ERROR:", error);
+  console.error("ERROR CONTEXT:", error.context);
 
-      if(error) throw error;
+  let detail = error.message;
+
+  if(error.context) {
+    try {
+      detail += " / " + await error.context.text();
+    } catch(e) {}
+  }
+
+  throw new Error(detail);
+}
 
       if(data?.status==="matched" && data.room_id){
         roomId=data.room_id;
