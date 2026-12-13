@@ -146,10 +146,149 @@ const worlds=new Set(),genres=new Set();
 function bind(id,set){document.querySelectorAll('#'+id+' .chip').forEach(b=>b.addEventListener('click',()=>{let v=b.dataset.value;if(set.has(v)){set.delete(v);b.classList.remove('selected')}else{set.add(v);b.classList.add('selected')}document.getElementById('findBtn').disabled=!(worlds.size&&genres.size)}))}
 bind('worlds',worlds);bind('genres',genres);
 const status=document.getElementById('status'),chat=document.getElementById('chat');
-document.getElementById('findBtn').addEventListener('click',()=>{status.classList.add('show');chat.classList.add('show');status.innerHTML='<strong>✦ 탐색 조건 설정 완료</strong>세계: '+[...worlds].join(', ')+'<br>관계: '+[...genres].join(', ')+'<br><br>이 버전은 디자인 미리보기입니다. 실제 이용자 매칭에는 실시간 서버 연결이 필요합니다.';document.getElementById('messages').innerHTML='';});
-function send(){let i=document.getElementById('message'),v=i.value.trim();if(!v)return;let d=document.createElement('div');d.className='bubble mine';d.textContent=v;document.getElementById('messages').appendChild(d);i.value=''}
-document.getElementById('sendBtn').onclick=send;document.getElementById('message').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
-document.getElementById('nextBtn').onclick=()=>{chat.classList.remove('show');status.classList.remove('show')};
+
+let currentRoomId = null;
+let messageSubscription = null;
+let polling = null;
+
+async function findMatch() {
+  const { data: sessionData } =
+    await supabaseClient.auth.getSession();
+
+  if (!sessionData.session) {
+    const { error } =
+      await supabaseClient.auth.signInAnonymously();
+
+    if (error) {
+      alert("익명 접속에 실패했어.");
+      return;
+    }
+  }
+
+  status.classList.add("show");
+  chat.classList.remove("show");
+  status.textContent = "은하열차에서 인연을 찾는 중...";
+
+  const { data, error } =
+    await supabaseClient.functions.invoke("random-match", {
+      body: {
+        worlds: [...worlds],
+        interests: [...genres]
+      }
+    });
+
+  if (error) {
+    console.error(error);
+    status.textContent = "매칭에 실패했어. 다시 시도해 줘.";
+    return;
+  }
+
+  if (data.status === "waiting") {
+    status.textContent = "상대를 찾고 있어...";
+    return;
+  }
+
+  if (data.status === "matched") {
+    currentRoomId = data.room_id;
+    status.textContent = "상대를 찾았어!";
+    chat.classList.add("show");
+    startChat();
+  }
+}
+
+function startChat() {
+  const messages = document.getElementById("messages");
+  messages.innerHTML = "";
+
+  messageSubscription = supabaseClient
+    .channel("room-" + currentRoomId)
+    .on(
+      "postgres_changes",
+      {
+        event: "INSERT",
+        schema: "public",
+        table: "guest_messages",
+        filter: "room_id=eq." + currentRoomId
+      },
+      payload => {
+        showMessage(payload.new);
+      }
+    )
+    .subscribe();
+
+  loadMessages();
+}
+
+async function loadMessages() {
+  const { data, error } = await supabaseClient
+    .from("guest_messages")
+    .select("*")
+    .eq("room_id", currentRoomId)
+    .order("created_at");
+
+  if (error) {
+    console.error(error);
+    return;
+  }
+
+  document.getElementById("messages").innerHTML = "";
+  data.forEach(showMessage);
+}
+
+function showMessage(message) {
+  const d = document.createElement("div");
+  d.className = "bubble";
+  d.textContent = message.message;
+  document.getElementById("messages").appendChild(d);
+}
+
+async function send() {
+  const input = document.getElementById("message");
+  const value = input.value.trim();
+
+  if (!value || !currentRoomId) return;
+
+  const { data } = await supabaseClient.auth.getUser();
+  if (!data.user) return;
+
+  const { error } = await supabaseClient
+    .from("guest_messages")
+    .insert({
+      room_id: currentRoomId,
+      guest_id: data.user.id,
+      message: value
+    });
+
+  if (error) {
+    alert("메시지를 보내지 못했어.");
+    console.error(error);
+    return;
+  }
+
+  input.value = "";
+}
+
+document.getElementById("findBtn").onclick = findMatch;
+document.getElementById("sendBtn").onclick = send;
+
+document.getElementById("message").addEventListener(
+  "keydown",
+  e => {
+    if (e.key === "Enter") send();
+  }
+);
+
+document.getElementById("nextBtn").onclick = async () => {
+  if (messageSubscription) {
+    await supabaseClient.removeChannel(messageSubscription);
+    messageSubscription = null;
+  }
+
+  currentRoomId = null;
+  chat.classList.remove("show");
+  status.classList.remove("show");
+};
+
 </script></body></html>
 
 <script>
