@@ -76,6 +76,19 @@ async function findRandomMatch(worlds, interests) {
 }
 </script>
 
+async function startGuestSession() {
+  const { data, error } =
+    await supabaseClient.auth.signInAnonymously();
+
+  if (error) {
+    console.error(error);
+    alert("익명 접속에 실패했어.");
+    return null;
+  }
+
+  return data.user.id;
+}
+
 <body><main class="app">
 <div class="topline"></div><div class="brand">ASTRAL EXPRESS <small>INTERSTELLAR CONNECTION SERVICE</small></div>
 <div class="hero">
