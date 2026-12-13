@@ -152,9 +152,25 @@ console.log("익명 로그인 성공", guestId);
     const deadline = Date.now()+90000;
 
     while(Date.now()<deadline && polling){
-      const {data,error} = await client.functions.invoke("random-match",{
-        body:{worlds,interests}
-      });
+      const {data: sessionData, error: sessionError} =
+  await client.auth.getSession();
+
+if(sessionError) throw sessionError;
+
+const accessToken = sessionData.session?.access_token;
+
+if(!accessToken){
+  throw new Error("익명 로그인 세션이 없어. 다시 로그인해 줘.");
+}
+
+const {data,error} = await client.functions.invoke("random-match",{
+  body:{worlds,interests},
+  headers:{
+    Authorization:`Bearer ${accessToken}`
+  }
+});
+
+if(error) throw error;
 
       if(error) throw error;
 
