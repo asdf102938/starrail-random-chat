@@ -135,6 +135,8 @@ async function match(){
         throw new Error("Supabase URL과 Publishable Key를 먼저 입력해 줘.");
       }
       client = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+      console.log("Supabase client:", client);
+      console.log("Function URL:", SUPABASE_URL + "/functions/v1/random-match");
     }
 
     status("은하열차에 탑승하는 중...");
