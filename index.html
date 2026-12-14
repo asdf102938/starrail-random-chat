@@ -298,6 +298,11 @@ button{
 
   <div id="messages"></div>
 
+<div id="typingIndicator" style="display:none;">
+  상대가 입력 중...
+</div>
+
+<div class="sendrow">
   <div class="sendrow">
     <input id="messageInput" maxlength="500"
       placeholder="메시지를 입력해 줘">
@@ -327,6 +332,8 @@ const client = window.supabase.createClient(
 let guestId = null;
 let roomId = null;
 let channel = null;
+let typingChannel = null;
+let typingTimer = null;
 let matching = false;
 let stopped = false;
   let pollTimer = null;
@@ -453,6 +460,7 @@ async function startMatch(){
         await loadMatchInfo();
         await loadMessages();
         subscribeMessages();
+        subscribeTyping();
 
         $("matchBtn").disabled = false;
         $("cancelMatchBtn").style.display = "none";
@@ -733,6 +741,44 @@ async function leaveChat(){
 }
 
 login();
+  function subscribeTyping(){
+  if(typingChannel){
+    client.removeChannel(typingChannel);
+  }
+
+  typingChannel = client.channel("typing-" + roomId, {
+    config: {
+      broadcast: { self: false }
+    }
+  });
+
+  typingChannel
+    .on("broadcast", { event: "typing" }, ({ payload }) => {
+      $("typingIndicator").style.display =
+        payload.typing ? "block" : "none";
+    })
+    .subscribe();
+
+  $("messageInput").oninput = () => {
+    if(!typingChannel) return;
+
+    typingChannel.send({
+      type: "broadcast",
+      event: "typing",
+      payload: { typing: true }
+    });
+
+    clearTimeout(typingTimer);
+
+    typingTimer = setTimeout(() => {
+      typingChannel?.send({
+        type: "broadcast",
+        event: "typing",
+        payload: { typing: false }
+      });
+    }, 1500);
+  };
+}
 </script>
 </body>
 </html>
