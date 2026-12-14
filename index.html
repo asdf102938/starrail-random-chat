@@ -258,24 +258,23 @@ button{
 
 <div class="panel" id="setup">
 
-  <div class="heading">01 · WORLD</div>
-  <div class="options" id="worlds">
-    <label class="option"><input type="checkbox" value="헤르타 우주정거장"> 헤르타 우주정거장</label>
-    <label class="option"><input type="checkbox" value="야릴로VI"> 야릴로VI</label>
-    <label class="option"><input type="checkbox" value="선주"> 선주</label>
-    <label class="option"><input type="checkbox" value="페나코니"> 페나코니</label>
-    <label class="option"><input type="checkbox" value="앰포리어스"> 앰포리어스</label>
-    <label class="option"><input type="checkbox" value="이상낙원"> 이상낙원</label>
-  </div>
+  
+<div class="heading">01 · CATEGORY</div>
 
-  <div class="heading" style="margin-top:25px">02 · INTEREST</div>
-  <div class="options" id="interests">
-    <label class="option"><input type="checkbox" value="BL"> BL</label>
-    <label class="option"><input type="checkbox" value="GL"> GL</label>
-    <label class="option"><input type="checkbox" value="HL"> HL</label>
-    <label class="option"><input type="checkbox" value="NCP"> NCP</label>
-    <label class="option"><input type="checkbox" value="드림"> 드림</label>
-  </div>
+<div class="options" id="categories">
+  <label class="option"><input type="checkbox" data-kind="world" value="헤르타 우주정거장"> 헤르타 우주정거장</label>
+  <label class="option"><input type="checkbox" data-kind="world" value="야릴로VI"> 야릴로VI</label>
+  <label class="option"><input type="checkbox" data-kind="world" value="선주"> 선주</label>
+  <label class="option"><input type="checkbox" data-kind="world" value="페나코니"> 페나코니</label>
+  <label class="option"><input type="checkbox" data-kind="world" value="앰포리어스"> 앰포리어스</label>
+  <label class="option"><input type="checkbox" data-kind="world" value="이상낙원"> 이상낙원</label>
+
+  <label class="option"><input type="checkbox" data-kind="interest" value="BL"> BL</label>
+  <label class="option"><input type="checkbox" data-kind="interest" value="GL"> GL</label>
+  <label class="option"><input type="checkbox" data-kind="interest" value="HL"> HL</label>
+  <label class="option"><input type="checkbox" data-kind="interest" value="NCP"> NCP</label>
+  <label class="option"><input type="checkbox" data-kind="interest" value="드림"> 드림</label>
+</div>
 
 </div>
 
@@ -341,10 +340,15 @@ function status(text){
   $("status").textContent = text;
 }
 
+
 function selected(id){
-  return [...document.querySelectorAll("#"+id+" input:checked")]
-    .map(el=>el.value);
+  const kind = id === "worlds" ? "world" : "interest";
+
+  return [...document.querySelectorAll("#categories input:checked")]
+    .filter(el => el.dataset.kind === kind)
+    .map(el => el.value);
 }
+
 
 async function login(){
   try{
@@ -389,10 +393,10 @@ async function startMatch(){
   const worlds = selected("worlds");
   const interests = selected("interests");
 
-  if(!worlds.length || !interests.length){
-    status("세계관과 관심사를 각각 하나 이상 선택해 줘.");
-    return;
-  }
+  if(!worlds.length && !interests.length){
+  status("카테고리를 하나 이상 선택해 줘.");
+  return;
+}
 
   clearChat();
   matching = true;
