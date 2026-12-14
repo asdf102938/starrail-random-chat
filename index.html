@@ -373,6 +373,7 @@ function clearChat(){
   $("messageInput").value = "";
 }
 
+
 async function startMatch(){
   if(matching || roomId) return;
 
@@ -397,8 +398,8 @@ async function startMatch(){
   $("cancelMatchBtn").style.display = "block";
   status("개척자를 찾는 중...");
 
-  while(matching && !stopped){
-    try{
+  try {
+    while(matching && !stopped){
       const {data:sessionData,error:sessionError} =
         await client.auth.getSession();
 
@@ -423,9 +424,9 @@ async function startMatch(){
       const raw = await response.text();
       let data;
 
-      try{
+      try {
         data = JSON.parse(raw);
-      }catch{
+      } catch {
         throw new Error(raw || "서버 응답을 읽을 수 없어.");
       }
 
@@ -443,24 +444,30 @@ async function startMatch(){
 
         await loadMatchInfo();
         await loadMessages();
+        subscribeMessages();
 
-if(roomId){
-  subscribeMessages();
-}
+        $("matchBtn").disabled = false;
+        $("cancelMatchBtn").style.display = "none";
+        status("상대와 연결됐어!");
+        return;
+      }
+
+      if(data.status !== "waiting"){
+        throw new Error("알 수 없는 매칭 응답: "+data.status);
+      }
 
       status("상대를 찾는 중...");
       await wait(2000);
-
-    }catch(error){
-      matching = false;
-      $("matchBtn").disabled = false;
-      $("cancelMatchBtn").style.display = "none";
-      status("매칭 오류: "+error.message);
-      console.error(error);
-      return;
     }
+  } catch(error) {
+    matching = false;
+    $("matchBtn").disabled = false;
+    $("cancelMatchBtn").style.display = "none";
+    status("매칭 오류: "+error.message);
+    console.error(error);
   }
 }
+
 
 async function stopMatch(){
   stopped = true;
