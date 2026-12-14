@@ -678,8 +678,15 @@ $("messageInput").addEventListener("keydown",e=>{
   if(e.key === "Enter") sendMessage();
 });
 
+
 async function leaveChat(){
   if(!roomId || isLeaving) return;
+
+  const confirmed = confirm(
+    "정말 대화를 종료할까요?\n상대방도 채팅방에서 나가게 됩니다."
+  );
+
+  if(!confirmed) return;
 
   isLeaving = true;
   const currentRoom = roomId;
