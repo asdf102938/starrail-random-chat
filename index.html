@@ -530,8 +530,6 @@ async function loadMatchInfo(){
 
   if(error) throw error;
 
-  const worlds = data.shared_worlds || [];
-  const interests = data.shared_interests || [];
   const shared = [...worlds, ...interests];
 
   $("matchTags").innerHTML = "";
