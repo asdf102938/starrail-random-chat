@@ -599,36 +599,42 @@ function subscribeMessages(){
   if(pollTimer) clearInterval(pollTimer);
 
   pollTimer = setInterval(async () => {
-    if(!roomId) return;
+    if(!roomId || isLeaving) return;
 
+    const currentRoom = roomId;
+
+    // 메시지 조회
     try {
-      // 상대방이 방을 나갔는지 확인
-      const {data: room, error: roomError} = await client
-        .from("guest_rooms")
-        .select("ended_at")
-        .eq("id", roomId)
-        .single();
-
-      if(roomError) throw roomError;
-
-      if(room.ended_at){
-        await finishChatByOther();
-        return;
-      }
-
-      // 새 메시지 확인
-      const {data: messages, error: messageError} = await client
+      const {data, error} = await client
         .from("guest_messages")
         .select("*")
-        .eq("room_id", roomId)
+        .eq("room_id", currentRoom)
         .order("created_at");
 
-      if(messageError) throw messageError;
+      if(error) throw error;
 
-      messages.forEach(addMessage);
-
+      if(roomId === currentRoom) {
+        data.forEach(addMessage);
+      }
     } catch(error) {
-      console.error("채팅 확인 오류:", error);
+      console.error("메시지 조회 오류:", error);
+    }
+
+    // 상대방 퇴장 확인
+    try {
+      const {data, error} = await client
+        .from("guest_rooms")
+        .select("ended_at")
+        .eq("id", currentRoom)
+        .single();
+
+      if(error) throw error;
+
+      if(data.ended_at && roomId === currentRoom) {
+        await finishChatByOther();
+      }
+    } catch(error) {
+      console.error("퇴장 확인 오류:", error);
     }
   }, 1500);
 }
