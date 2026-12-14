@@ -549,29 +549,6 @@ async function loadMatchInfo(){
   });
 }
 
-  const worlds = data.shared_worlds || [];
-  const interests = data.shared_interests || [];
-
-  const tags = [
-    ...worlds.map(x=>"세계관 · "+x),
-    ...interests.map(x=>"관심사 · "+x)
-  ];
-
-  $("matchTags").innerHTML = "";
-
-  if(!tags.length){
-    $("matchTags").textContent = "공통 항목 없음";
-    return;
-  }
-
-  tags.forEach(value=>{
-    const tag = document.createElement("span");
-    tag.className = "tag";
-    tag.textContent = value;
-    $("matchTags").appendChild(tag);
-  });
-}
-
 async function loadMessages(){
   clearChat();
 
