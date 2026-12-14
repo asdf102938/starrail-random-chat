@@ -323,6 +323,7 @@ async function stopTyping() {
 }
 
 async function enterRoom(newRoomId) {
+  console.log("새 채팅방 ID:", newRoomId);
   roomId = newRoomId;
   isLeaving = false;
   clearChat();
