@@ -537,8 +537,7 @@ async function loadMatchInfo(){
   if(shared.length === 0){
     $("matchTags").textContent = "겹치는 키워드가 없어.";
     return;
-  }
-
+  
   shared.forEach(keyword => {
     const tag = document.createElement("span");
     tag.className = "match-tag";
