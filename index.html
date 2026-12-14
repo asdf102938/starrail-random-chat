@@ -757,7 +757,9 @@ login();
       $("typingIndicator").style.display =
         payload.typing ? "block" : "none";
     })
-    .subscribe();
+    .subscribe((status) => {
+  console.log("입력 표시 채널 상태:", status);
+});
 
   $("messageInput").oninput = () => {
     if(!typingChannel) return;
@@ -779,6 +781,7 @@ login();
     }, 1500);
   };
 }
+  
 </script>
 </body>
 </html>
