@@ -367,11 +367,15 @@ async function login(){
   }
 }
 
+
 function clearChat(){
   $("messages").innerHTML = "";
   $("matchTags").innerHTML = "";
   $("messageInput").value = "";
+
+  seenMessageIds.clear();
 }
+
 
 
 async function startMatch(){
