@@ -187,31 +187,32 @@ function addMessage(msg) {
   $("messages").scrollTop = $("messages").scrollHeight;
 }
 
-async function loadMatchInfo(targetRoom) {
-  const { data, error } = await client.rpc("get_guest_match_info", {
-    p_room_id: targetRoom
-  });
-  if (error) throw error;
+async function loadMatchInfo(){
+  const { data, error } = await client.rpc(
+    "get_guest_match_info",
+    { p_room_id: roomId }
+  );
 
-  const sharedWorlds = data?.shared_worlds || [];
-  const sharedInterests = data?.shared_interests || [];
-  const tags = [
-    ...sharedWorlds.map(value => "세계관 · " + value),
-    ...sharedInterests.map(value => "관심사 · " + value)
+  if(error) throw error;
+
+  const shared = [
+    ...(data?.shared_worlds || []),
+    ...(data?.shared_interests || [])
   ];
 
-  $("matchTags").replaceChildren();
-  if (!tags.length) {
-    $("matchTags").textContent = "겹치는 항목이 없어.";
+  $("matchTags").innerHTML = "";
+
+  if(shared.length === 0){
+    $("matchTags").textContent = "겹치는 키워드가 없어.";
     return;
   }
 
-  for (const value of tags) {
+  shared.forEach(keyword => {
     const tag = document.createElement("span");
     tag.className = "match-tag";
-    tag.textContent = value;
+    tag.textContent = keyword;
     $("matchTags").appendChild(tag);
-  }
+  });
 }
 
 async function loadMessages(targetRoom) {
