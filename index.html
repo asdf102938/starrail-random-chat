@@ -167,6 +167,17 @@ button{
   font-size:11px;
 }
 
+.match-tag {
+  display: inline-block;
+  padding: 6px 12px;
+  margin: 4px;
+  border: 1px solid #a77b43;
+  border-radius: 20px;
+  background: #292018;
+  color: #e8c58c;
+  font-size: 12px;
+}
+
 #messages{
   height:390px;
   overflow-y:auto;
@@ -512,16 +523,31 @@ async function stopMatch(){
 }
 
 async function loadMatchInfo(){
-  const {data,error} = await client.rpc(
+  const { data, error } = await client.rpc(
     "get_guest_match_info",
-    {p_room_id:roomId}
+    { p_room_id: roomId }
   );
 
-  if(error){
-    console.error(error);
-    $("matchTags").textContent = "연결 완료";
+  if(error) throw error;
+
+  const worlds = data.shared_worlds || [];
+  const interests = data.shared_interests || [];
+  const shared = [...worlds, ...interests];
+
+  $("matchTags").innerHTML = "";
+
+  if(shared.length === 0){
+    $("matchTags").textContent = "겹치는 키워드가 없어.";
     return;
   }
+
+  shared.forEach(keyword => {
+    const tag = document.createElement("span");
+    tag.className = "match-tag";
+    tag.textContent = keyword;
+    $("matchTags").appendChild(tag);
+  });
+}
 
   const worlds = data.shared_worlds || [];
   const interests = data.shared_interests || [];
