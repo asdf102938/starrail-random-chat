@@ -615,6 +615,7 @@ function subscribeMessages(){
       if(roomId === currentRoom) {
         data.forEach(addMessage);
       }
+      console.log("메시지 조회 결과:", data);
     } catch(error) {
       console.error("메시지 조회 오류:", error);
     }
