@@ -356,10 +356,8 @@ function status(text){
 
 
 function selected(id){
-  const kind = id === "worlds" ? "world" : "interest";
-
   return [...document.querySelectorAll("#categories input:checked")]
-    .filter(el => el.dataset.kind === kind)
+    .filter(el => el.dataset.kind === (id === "worlds" ? "world" : "interest"))
     .map(el => el.value);
 }
 
